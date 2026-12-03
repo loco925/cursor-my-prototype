@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Send to Amazon 虚拟装箱 · 第3步多场景</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #fff;
+      --line: #d9dee7;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2f6fed;
+      --danger: #d14343;
+      --ok: #0f9d58;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .top {
+      background: #1e293b;
+      color: #fff;
+      padding: 12px 20px;
+    }
+    .top h1 { margin: 0; font-size: 16px; font-weight: 600; }
+    .wrap { max-width: 1280px; margin: 16px auto; padding: 0 16px 40px; }
+    .scene-bar {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .scene-bar h2 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .scene-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .scene-btns button {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .scene-btns button.active {
+      background: #eef3ff;
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .scene-desc {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #374151;
+      line-height: 1.5;
+    }
+    .tabs {
+      display: flex;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px 8px 0 0;
+      overflow: hidden;
+    }
+    .tab {
+      padding: 12px 18px;
+      font-size: 13px;
+      color: var(--muted);
+      border-right: 1px solid var(--line);
+      background: #f8fafc;
+    }
+    .tab.active {
+      color: var(--primary);
+      background: #fff;
+      font-weight: 600;
+      box-shadow: inset 0 -2px 0 var(--primary);
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: 0;
+      border-radius: 0 0 8px 8px;
+      padding: 16px 18px 20px;
+    }
+    .alert {
+      border: 1px solid #fcd34d;
+      background: #fffbeb;
+      color: #92400e;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .group {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin-bottom: 16px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .group-hd {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #eef2ff;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .group-hd .meta { font-weight: 500; color: var(--muted); font-size: 12px; }
+    .group-bd { padding: 12px; }
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 4px 0 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 7px 8px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    th { background: #f8fafc; color: #374151; font-weight: 600; }
+    .mismatch { color: var(--danger); font-weight: 600; }
+    .ok-num { color: var(--ok); font-weight: 600; }
+    .box {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .box-hd {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--line);
+    }
+    .box-hd .title { font-weight: 600; font-size: 13px; }
+    .dims {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+    }
+    .dims label { color: var(--muted); }
+    .dims input {
+      width: 68px;
+      padding: 4px 6px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+    }
+    .box-bd { padding: 10px 12px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button:hover { background: #f8fafc; }
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    button.danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fff5f5;
+    }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      max-width: 520px;
+      background: #111827;
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+      z-index: 20;
+      box-shadow: 0 8px 24px rgba(0,0,0,.2);
+    }
+    .toast.show { display: block; }
+    .toast.err { background: #991b1b; }
+    .toast.ok { background: #065f46; }
+    select, .qty {
+      padding: 4px 6px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .qty { width: 72px; }
+    .empty {
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+    .locked-mask .dims input {
+      pointer-events: none;
+      background: #f3f4f6;
+    }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <h1>Send to Amazon 虚拟装箱 · 第 3 步多场景</h1>
+  </div>
+
+  <div class="wrap">
+    <div class="scene-bar">
+      <h2>切换场景（看不同样式）</h2>
+      <div class="scene-btns" id="sceneBtns"></div>
+      <div class="scene-desc" id="sceneDesc"></div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab">1、选择发货商品</div>
+      <div class="tab">2、确认包装方案</div>
+      <div class="tab active">3、商品装箱</div>
+      <div class="tab">4、货件预览&确认发货</div>
+    </div>
+
+    <div class="panel" id="panel3">
+      <div class="alert" id="specAlert"></div>
+      <div id="groupList"></div>
+      <div class="footer">
+        <div class="actions">
+          <button type="button">关闭</button>
+          <button type="button" class="primary" id="btnConfirm">确认装箱</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /** 平台 SKU = 第1步调入平台SKU；下拉只出当前包装组内选项；加商品不预选 */
+    const catalog = {
+      A001: { code: "A001", pfSku: "PF-SKU-A001", packQty: 45, l: 40, w: 30, h: 25, weight: 12.5, specOk: true },
+      A002: { code: "A002", pfSku: "PF-SKU-A002", packQty: null, l: null, w: null, h: null, weight: null, specOk: false },
+      A003: { code: "A003", pfSku: "PF-SKU-A003", packQty: 1, l: 60, w: 40, h: 35, weight: 8, specOk: true },
+      B001: { code: "B001", pfSku: "PF-SKU-B001", packQty: 20, l: 50, w: 35, h: 30, weight: 10, specOk: true }
+    };
+
+    const scenes = [
+      {
+        id: "auto-tail",
+        name: "① 单组·规格齐全含尾箱",
+        desc: "仅 1 个包装组。A001 发货100、箱规45 → 本组自动生成第1～3箱（45/45/10）。不展示货箱号，只用组内「第N箱」。",
+        groups: [[{ key: "A001", qty: 100 }]],
+        build: "auto",
+        locked: false
+      },
+      {
+        id: "multi-group",
+        name: "② 多包装组·各组自带货箱",
+        desc: "第1组 A001×45；第2组 B001×40。每组各自汇总 + 各自货箱明细；【新增空箱】加到当前组；下拉只出本组平台SKU。",
+        groups: [[{ key: "A001", qty: 45 }], [{ key: "B001", qty: 40 }]],
+        build: "auto",
+        locked: false
+      },
+      {
+        id: "no-spec",
+        name: "③ 规格不齐全·无自动箱",
+        desc: "A002 规格不齐全 → 本组不自动出箱，提示维护；货箱区为空，需本组【新增空箱】后【加商品】自选平台SKU。",
+        groups: [[{ key: "A002", qty: 10 }]],
+        build: "auto",
+        locked: false
+      },
+      {
+        id: "partial",
+        name: "④ 同组部分齐全",
+        desc: "同组内 A001 自动出箱；A002 不出箱仅提示；本组汇总里 A002 装箱合计为0标红。",
+        groups: [[{ key: "A001", qty: 45 }, { key: "A002", qty: 10 }]],
+        build: "auto",
+        locked: false
+      },
+      {
+        id: "mix",
+        name: "⑤ 一箱多款混装",
+        desc: "同组内一箱两行不同平台SKU；【加商品】新增行平台SKU为空，须自选。",
+        groups: [[{ key: "A001", qty: 50 }, { key: "A003", qty: 2 }]],
+        build: "mix",
+        locked: false
+      },
+      {
+        id: "over",
+        name: "⑥ 装箱合计大于货件数量",
+        desc: "确认装箱应拦截：装箱合计>货件数量。",
+        groups: [[{ key: "A001", qty: 45 }]],
+        build: "over",
+        locked: false
+      },
+      {
+        id: "under",
+        name: "⑦ 装箱合计小于货件数量",
+        desc: "确认装箱应拦截：装箱合计<货件数量。",
+        groups: [[{ key: "A001", qty: 45 }]],
+        build: "under",
+        locked: false
+      },
+      {
+        id: "locked",
+        name: "⑧ 已定存只读",
+        desc: "确认成功后第3步只读，按钮不可点。",
+        groups: [[{ key: "A001", qty: 45 }]],
+        build: "auto",
+        locked: true
+      }
+    ];
+
+    /** groups: [{ products: [...], boxes: [{l,w,h,weight,items:[{pfSku,qty}]}] }] */
+    let packingGroups = [];
+    let locked = false;
+    let currentScene = scenes[0].id;
+
+    function toast(msg, type) {
+      const el = document.getElementById("toast");
+      el.className = "toast show " + (type || "");
+      el.textContent = msg;
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 3600);
+    }
+
+    function allProducts() {
+      return packingGroups.flatMap(g => g.products);
+    }
+
+    function packedSumByPf(pfSku) {
+      return packingGroups.reduce((s, g) =>
+        s + g.boxes.reduce((bs, b) =>
+          bs + b.items.filter(i => i.pfSku === pfSku).reduce((x, i) => x + Number(i.qty || 0), 0), 0), 0);
+    }
+
+    function packedSumByPfInGroup(group, pfSku) {
+      return group.boxes.reduce((s, b) =>
+        s + b.items.filter(i => i.pfSku === pfSku).reduce((x, i) => x + Number(i.qty || 0), 0), 0);
+    }
+
+    function pfOptions(group, box, selected) {
+      const usedInBox = new Set(
+        (box.items || []).map(i => i.pfSku).filter(s => s && s !== selected)
+      );
+      const opts = [`<option value="">请选择</option>`].concat(
+        group.products
+          .filter(p => !usedInBox.has(p.pfSku))
+          .map(p =>
+            `<option value="${p.pfSku}" ${p.pfSku === selected ? "selected" : ""}>${p.pfSku}</option>`
+          )
+      );
+      return opts.join("");
+    }
+
+    function autoBoxesForProduct(p) {
+      const boxes = [];
+      if (!p.specOk) return boxes;
+      let left = p.qty;
+      while (left > 0) {
+        const take = Math.min(p.packQty, left);
+        boxes.push({
+          l: p.l, w: p.w, h: p.h, weight: p.weight,
+          items: [{ pfSku: p.pfSku, qty: take }]
+        });
+        left -= take;
+      }
+      return boxes;
+    }
+
+    function loadScene(sceneId) {
+      const scene = scenes.find(s => s.id === sceneId) || scenes[0];
+      currentScene = scene.id;
+      document.querySelectorAll("#sceneBtns button").forEach(b =>
+        b.classList.toggle("active", b.dataset.id === scene.id));
+      document.getElementById("sceneDesc").textContent = scene.desc;
+      locked = !!scene.locked;
+
+      packingGroups = scene.groups.map(prodDefs => {
+        const products = prodDefs.map(p => ({ ...catalog[p.key], qty: p.qty }));
+        let boxes = [];
+        if (scene.build === "auto") {
+          products.forEach(p => { boxes = boxes.concat(autoBoxesForProduct(p)); });
+        } else if (scene.build === "mix") {
+          const a = products[0], b = products[1];
+          boxes = [
+            {
+              l: a.l, w: a.w, h: a.h, weight: a.weight,
+              items: [{ pfSku: a.pfSku, qty: 48 }, { pfSku: b.pfSku, qty: 2 }]
+            },
+            {
+              l: a.l, w: a.w, h: a.h, weight: a.weight,
+              items: [{ pfSku: a.pfSku, qty: 2 }]
+            }
+          ];
+        } else if (scene.build === "over") {
+          const p = products[0];
+          boxes = [{ l: p.l, w: p.w, h: p.h, weight: p.weight, items: [{ pfSku: p.pfSku, qty: 50 }] }];
+        } else if (scene.build === "under") {
+          const p = products[0];
+          boxes = [{ l: p.l, w: p.w, h: p.h, weight: p.weight, items: [{ pfSku: p.pfSku, qty: 40 }] }];
+        }
+        return { products, boxes };
+      });
+
+      render();
+    }
+
+    function renderAlerts() {
+      const alerts = [];
+      allProducts().filter(p => !p.specOk).forEach(p => {
+        alerts.push(`产品【${p.code}】装箱规格不齐全，请维护装箱信息`);
+      });
+      const noBoxes = packingGroups.every(g => !g.boxes.length);
+      if (noBoxes && allProducts().every(p => !p.specOk)) {
+        alerts.push("请维护装箱信息");
+      }
+      const alertEl = document.getElementById("specAlert");
+      if (alerts.length) {
+        alertEl.style.display = "block";
+        alertEl.textContent = [...new Set(alerts)].join("；");
+      } else {
+        alertEl.style.display = "none";
+      }
+    }
+
+    function render() {
+      document.getElementById("btnConfirm").disabled = locked;
+      renderAlerts();
+      const root = document.getElementById("groupList");
+      root.innerHTML = packingGroups.map((g, gi) => {
+        const summaryRows = g.products.map(p => {
+          const sum = packedSumByPfInGroup(g, p.pfSku);
+          const cls = sum === p.qty ? "ok-num" : "mismatch";
+          return `<tr>
+            <td>${p.code}</td>
+            <td>${p.pfSku}</td>
+            <td>${p.qty}</td>
+            <td class="${cls}">${sum}</td>
+            <td>${p.specOk ? `数量${p.packQty} / ${p.l}×${p.w}×${p.h}cm / ${p.weight}kg` : "不齐全"}</td>
+          </tr>`;
+        }).join("");
+
+        const boxesHtml = !g.boxes.length
+          ? `<div class="empty">本组暂无货箱</div>`
+          : g.boxes.map((b, bi) => {
+            const rows = b.items.map((it, ii) => `
+              <tr>
+                <td>
+                  <select data-gi="${gi}" data-bi="${bi}" data-ii="${ii}" class="item-sku" ${locked ? "disabled" : ""}>
+                    ${pfOptions(g, b, it.pfSku)}
+                  </select>
+                </td>
+                <td><input class="qty item-qty" data-gi="${gi}" data-bi="${bi}" data-ii="${ii}" type="number" min="1" step="1" value="${it.qty}" ${locked ? "disabled" : ""} /></td>
+                <td><button type="button" class="danger btn-del-item" data-gi="${gi}" data-bi="${bi}" data-ii="${ii}" ${locked ? "disabled" : ""}>删除行</button></td>
+              </tr>`).join("");
+            return `
+            <div class="box ${locked ? "locked-mask" : ""}">
+              <div class="box-hd">
+                <div class="title">第 ${bi + 1} 箱</div>
+                <div class="dims">
+                  <label>长(cm)</label><input data-gi="${gi}" data-bi="${bi}" class="dim-l" type="number" step="0.1" value="${b.l ?? ""}" ${locked ? "disabled" : ""} />
+                  <label>宽</label><input data-gi="${gi}" data-bi="${bi}" class="dim-w" type="number" step="0.1" value="${b.w ?? ""}" ${locked ? "disabled" : ""} />
+                  <label>高</label><input data-gi="${gi}" data-bi="${bi}" class="dim-h" type="number" step="0.1" value="${b.h ?? ""}" ${locked ? "disabled" : ""} />
+                  <label>重量(kg)</label><input data-gi="${gi}" data-bi="${bi}" class="dim-wt" type="number" step="0.01" value="${b.weight ?? ""}" ${locked ? "disabled" : ""} />
+                  <button type="button" class="btn-add-item" data-gi="${gi}" data-bi="${bi}" ${locked ? "disabled" : ""}>加商品</button>
+                  <button type="button" class="danger btn-del-box" data-gi="${gi}" data-bi="${bi}" ${locked ? "disabled" : ""}>删除箱</button>
+                </div>
+              </div>
+              <div class="box-bd">
+                <table>
+                  <thead><tr><th>平台 SKU</th><th>装箱数量</th><th>操作</th></tr></thead>
+                  <tbody>${rows || `<tr><td colspan="3">箱内无商品</td></tr>`}</tbody>
+                </table>
+              </div>
+            </div>`;
+          }).join("");
+
+        return `
+        <div class="group">
+          <div class="group-hd">
+            <span>第 ${gi + 1} 组包装</span>
+            <span class="meta">货箱数：${g.boxes.length} 箱</span>
+          </div>
+          <div class="group-bd">
+            <div class="section-title"><span>本组商品汇总</span></div>
+            <table>
+              <thead>
+                <tr>
+                  <th>产品编号</th>
+                  <th>平台 SKU</th>
+                  <th>货件数量</th>
+                  <th>装箱合计</th>
+                  <th>装箱规格</th>
+                </tr>
+              </thead>
+              <tbody>${summaryRows}</tbody>
+            </table>
+            <div class="section-title" style="margin-top:14px;">
+              <span>本组货箱明细</span>
+              <button type="button" class="btn-add-box" data-gi="${gi}" ${locked ? "disabled" : ""}>新增空箱</button>
+            </div>
+            ${boxesHtml}
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    document.getElementById("groupList").onclick = (e) => {
+      if (locked) return;
+      const t = e.target;
+      const gi = Number(t.dataset.gi);
+      const bi = Number(t.dataset.bi);
+      if (t.classList.contains("btn-add-box")) {
+        packingGroups[gi].boxes.push({ l: "", w: "", h: "", weight: "", items: [] });
+        render();
+      }
+      if (t.classList.contains("btn-del-box")) {
+        packingGroups[gi].boxes.splice(bi, 1);
+        render();
+      }
+      if (t.classList.contains("btn-add-item")) {
+        packingGroups[gi].boxes[bi].items.push({ pfSku: "", qty: 1 });
+        render();
+      }
+      if (t.classList.contains("btn-del-item")) {
+        packingGroups[gi].boxes[bi].items.splice(Number(t.dataset.ii), 1);
+        render();
+      }
+    };
+
+    document.getElementById("groupList").onchange = (e) => {
+      if (locked) return;
+      const t = e.target;
+      const gi = Number(t.dataset.gi);
+      const bi = Number(t.dataset.bi);
+      if (t.classList.contains("item-sku")) {
+        packingGroups[gi].boxes[bi].items[Number(t.dataset.ii)].pfSku = t.value;
+        render();
+      }
+      if (t.classList.contains("item-qty")) {
+        packingGroups[gi].boxes[bi].items[Number(t.dataset.ii)].qty = Number(t.value || 0);
+        render();
+      }
+      if (t.classList.contains("dim-l")) packingGroups[gi].boxes[bi].l = Number(t.value);
+      if (t.classList.contains("dim-w")) packingGroups[gi].boxes[bi].w = Number(t.value);
+      if (t.classList.contains("dim-h")) packingGroups[gi].boxes[bi].h = Number(t.value);
+      if (t.classList.contains("dim-wt")) packingGroups[gi].boxes[bi].weight = Number(t.value);
+    };
+
+    document.getElementById("btnConfirm").onclick = () => {
+      if (locked) {
+        toast("装箱信息已上传定存，不可修改", "err");
+        return;
+      }
+      const anyBox = packingGroups.some(g => g.boxes.length);
+      if (!anyBox) {
+        toast("请先维护装箱信息", "err");
+        return;
+      }
+      for (let gi = 0; gi < packingGroups.length; gi++) {
+        const g = packingGroups[gi];
+        for (let bi = 0; bi < g.boxes.length; bi++) {
+          const b = g.boxes[bi];
+          const tipBox = `第【${gi + 1}】组包装 第【${bi + 1}】箱`;
+          if (!b.items.length || !b.items.some(i => Number(i.qty) > 0)) {
+            toast(`${tipBox}无有效商品，请删除或维护后再确认`, "err");
+            return;
+          }
+          for (const it of b.items) {
+            if (!it.pfSku) {
+              toast(`${tipBox}存在未选择平台 SKU 的行，请选择后再确认`, "err");
+              return;
+            }
+            if (!Number.isInteger(Number(it.qty)) || Number(it.qty) <= 0) {
+              toast(`${tipBox}平台 SKU【${it.pfSku}】装箱数量须为正整数`, "err");
+              return;
+            }
+          }
+          if (!(b.l > 0 && b.w > 0 && b.h > 0 && b.weight > 0)) {
+            toast(`${tipBox}长宽高或重量未维护完整`, "err");
+            return;
+          }
+        }
+      }
+      for (let gi = 0; gi < packingGroups.length; gi++) {
+        const g = packingGroups[gi];
+        for (const p of g.products) {
+          const sum = packedSumByPfInGroup(g, p.pfSku);
+          if (sum > p.qty) {
+            toast(`第【${gi + 1}】组包装 平台 SKU【${p.pfSku}】装箱数量【${sum}】大于货件数量【${p.qty}】，请修改后再确认`, "err");
+            return;
+          }
+          if (sum < p.qty) {
+            toast(`第【${gi + 1}】组包装 平台 SKU【${p.pfSku}】装箱数量【${sum}】小于货件数量【${p.qty}】，请修改后再确认`, "err");
+            return;
+          }
+        }
+      }
+      locked = true;
+      render();
+      toast("稽核通过，已模拟调用亚马逊上传并定存", "ok");
+    };
+
+    const btnRoot = document.getElementById("sceneBtns");
+    scenes.forEach(s => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.id = s.id;
+      b.textContent = s.name;
+      b.onclick = () => loadScene(s.id);
+      btnRoot.appendChild(b);
+    });
+
+    loadScene("multi-group");
+  </script>
+</body>
+</html>
