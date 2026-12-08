@@ -34,17 +34,21 @@
     .avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(145deg,#5c9dff,#1264dc);color:#fff;display:grid;place-items:center;font-size:12px}
     .layout{min-height:calc(100vh - 48px);padding:12px}
     .panel{background:var(--panel);border:1px solid var(--border);border-radius:6px;box-shadow:0 1px 3px rgba(25,46,82,.04)}
-    .search-panel{padding:12px 14px 10px}
+    .search-panel{padding:10px 12px}
     .search-head{display:flex;align-items:center;margin-bottom:10px}
     .search-head h2{font-size:14px;margin:0;color:#27364e}
     .search-head .tip{margin-left:10px;color:#8490a3;font-size:12px}
-    .filter-grid{display:grid;grid-template-columns:repeat(6,minmax(150px,1fr));gap:9px 12px}
+    .filter-grid{display:grid;grid-template-columns:repeat(10,minmax(132px,1fr));gap:8px}
     .field{display:flex;align-items:center;min-width:0}
-    .field label{width:76px;text-align:right;padding-right:8px;color:#59667a;white-space:nowrap}
+    .field.wide{grid-column:span 2}
+    .field label{display:none}
     .control{height:30px;border:1px solid #cfd7e5;border-radius:4px;background:#fff;color:#324158;padding:0 9px;min-width:0;width:100%;outline:none}
     .control:focus{border-color:#79afff;box-shadow:0 0 0 2px rgba(22,119,255,.10)}
     .date-wrap{display:flex;align-items:center;gap:5px;flex:1;min-width:0}
     .date-wrap .control{padding:0 6px}
+    .diff-filter{display:grid;grid-template-columns:1fr 46px .72fr;gap:5px;width:100%}
+    .diff-name{height:30px;border:1px solid #cfd7e5;border-radius:4px;background:#fff;color:#68758a;padding:0 9px;display:flex;align-items:center;white-space:nowrap}
+    .diff-operator{padding:0 4px;text-align:center;font-weight:600}
     .search-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px;border-top:1px dashed #e5e9f0;padding-top:10px}
     .btn{height:30px;padding:0 14px;border-radius:4px;border:1px solid #ccd6e5;background:#fff;color:#34435a;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:6px}
     .btn:hover{border-color:#82b5ff;color:#1266dc}
@@ -80,7 +84,7 @@
     th.oa-fee-sub{background:#faf7ff}
     th.diff-sub{background:#fff6f5}
     thead tr:first-child th:first-child,tbody td:first-child{position:sticky;left:0;z-index:5;background:inherit;text-align:center}
-    thead tr:first-child th:nth-child(2),tbody td:nth-child(2){position:sticky;left:42px;z-index:5;background:inherit}
+    thead tr:first-child th:nth-child(2),tbody td:nth-child(2){position:sticky;left:135px;z-index:5;background:inherit}
     thead tr:first-child th:first-child,thead tr:first-child th:nth-child(2){background:#f6f8fb;z-index:7}
     tbody tr{background:#fff}
     tbody tr:hover{background:#f7fbff}
@@ -100,7 +104,6 @@
     .diff-up{color:#d14343;font-weight:700}
     .diff-down{color:#16845b;font-weight:700}
     .link{color:#126bdc;cursor:pointer}
-    .row-check{accent-color:var(--primary)}
     .pagination{height:46px;display:flex;align-items:center;padding:0 12px;color:#6f7a8b;border-top:1px solid #edf0f4}
     .pages{margin-left:auto;display:flex;align-items:center;gap:5px}
     .page{min-width:28px;height:28px;border:1px solid #d7dee9;background:#fff;border-radius:4px;display:grid;place-items:center;cursor:pointer}
@@ -158,7 +161,6 @@
     .product-table .merged-summary .summary-label{display:inline-flex;margin-bottom:6px;padding:2px 7px;border-radius:10px;background:#eaf4ff;color:#27659b;font-size:11px;font-weight:400}
     .product-table .merged-summary .summary-line{display:block;margin-top:5px;font-weight:400;color:#4d5c72}
     .empty-dash{color:#a4adba}
-    .footer-note{padding:9px 12px;background:#fff8eb;color:#945f16;border:1px solid #f2d59f;border-radius:5px;margin-top:10px}
     .export-mask{position:fixed;inset:0;background:rgba(28,39,58,.42);display:none;align-items:center;justify-content:center;z-index:110;padding:28px}
     .export-mask.show{display:flex}
     .export-dialog{width:min(980px,96vw);max-height:88vh;background:#fff;border-radius:8px;box-shadow:0 18px 48px rgba(20,37,65,.28);display:flex;flex-direction:column;overflow:hidden}
@@ -178,7 +180,7 @@
     .toast{position:fixed;left:50%;top:66px;transform:translateX(-50%);background:#293a52;color:#fff;padding:9px 16px;border-radius:5px;box-shadow:var(--shadow);display:none;z-index:120}
     .toast.show{display:block;animation:fade 2.3s both}
     @keyframes fade{0%{opacity:0;transform:translate(-50%,-8px)}12%,82%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
-    @media(max-width:1300px){.filter-grid{grid-template-columns:repeat(4,minmax(160px,1fr))}.table-wrap{max-height:calc(100vh - 342px)}}
+    @media(max-width:1500px){.filter-grid{grid-template-columns:repeat(6,minmax(145px,1fr))}.table-wrap{max-height:calc(100vh - 342px)}}
   </style>
 </head>
 <body>
@@ -189,19 +191,24 @@
 
   <main class="layout">
     <section class="panel search-panel">
-      <div class="search-head"><h2>查询条件</h2><span class="tip">默认查询近30天、每个订单只展示最新一次有效结果</span></div>
+      <div class="search-head"><h2>查询条件</h2><span class="tip">默认查询近30天、每个订单只展示当前匹配记录</span></div>
       <div class="filter-grid">
-        <div class="field"><label>更新时间</label><div class="date-wrap"><input class="control" value="2026-10-24"><span>至</span><input class="control" value="2026-11-23"></div></div>
-        <div class="field"><label>订单编号</label><input id="orderSearch" class="control" placeholder="OA/原始平台/物流商单号"></div>
-        <div class="field"><label>处理中心</label><select class="control"><option>全部</option><option>西邮处理中心</option><option>谷仓处理中心</option><option>万邑通处理中心</option></select></div>
-        <div class="field"><label>仓库</label><select class="control"><option>全部</option><option>西邮美南6号仓</option><option>谷仓美东仓</option><option>万邑通英国仓</option></select></div>
-        <div class="field"><label>国家</label><select class="control"><option>全部</option><option>美国</option><option>英国</option><option>德国</option><option>加拿大</option></select></div>
-        <div class="field"><label>分区</label><input class="control" placeholder="分区ID/名称"></div>
-        <div class="field"><label>匹配渠道</label><select class="control"><option>全部（任一侧）</option><option>GCUS-V3US-LTL｜西邮-US-VC-PO-LTL-卡派</option><option>GC-US-FEDEX-GROUND｜谷仓-US-FEDEX-GROUND</option><option>WNT-UK-DPD-HOME｜DPD住宅派送</option><option>GC-CA-UPS-STANDARD｜UPS Standard</option></select></div>
-        <div class="field"><label>渠道一致性</label><select class="control"><option>全部</option><option>一致</option><option>不一致</option></select></div>
-        <div class="field"><label>规格来源</label><select class="control"><option>全部</option><option>海外仓规格</option><option>OA装箱规格</option><option>OA产品规格</option></select></div>
-        <div class="field"><label>运费来源</label><select class="control"><option>全部</option><option>系统计算</option><option>人工导入</option></select></div>
-        <div class="field"><label>复核类型</label><select class="control"><option>全部</option><option>特别复核</option><option>一般复核</option><option>不参与复核</option></select></div>
+        <div class="field"><select class="control"><option>国家</option><option>美国</option><option>英国</option><option>德国</option><option>加拿大</option></select></div>
+        <div class="field"><select class="control"><option>平台</option><option>Amazon</option><option>eBay</option><option>Wayfair</option></select></div>
+        <div class="field"><select class="control"><option>匹配渠道</option><option>GCUS-V3US-LTL</option><option>GC-US-FEDEX-GROUND</option><option>WNT-UK-DPD-HOME</option></select></div>
+        <div class="field"><select class="control"><option>匹配处理中心</option><option>西邮处理中心</option><option>谷仓处理中心</option><option>万邑通处理中心</option></select></div>
+        <div class="field"><select class="control"><option>匹配仓库</option><option>西邮美南6号仓</option><option>谷仓美西仓</option><option>万邑通英国仓</option></select></div>
+        <div class="field"><select class="control"><option>销售组</option><option>海外仓一组</option><option>海外仓二组</option></select></div>
+        <div class="field"><select class="control"><option>业务员</option><option>张敏</option><option>李倩</option></select></div>
+        <div class="field"><select class="control"><option>卖家账号</option><option>ebay_us_imc</option><option>amazon_vc_us</option></select></div>
+        <div class="field"><input class="control" placeholder="分区"></div>
+        <div class="field"><select class="control"><option>渠道一致性</option><option>一致</option><option>不一致</option></select></div>
+        <div class="field"><select class="control"><option>匹配规格来源</option><option>海外仓规格</option><option>OA装箱规格</option><option>OA产品规格</option></select></div>
+        <div class="field"><select class="control"><option>运费来源</option><option>系统计算</option><option>人工导入</option></select></div>
+        <div class="field"><input id="productSearch" class="control" placeholder="产品编号（单个查询）"></div>
+        <div class="field wide"><div class="diff-filter"><span class="diff-name">总费用差异</span><select id="feeDiffOperator" class="control diff-operator" aria-label="总费用差异运算符"><option value="gt">&gt;</option><option value="gte">≥</option><option value="eq">=</option><option value="lte">≤</option><option value="lt">&lt;</option></select><input id="feeDiffValue" class="control" type="number" step="0.0001" placeholder="金额"></div></div>
+        <div class="field wide"><div class="date-wrap"><input class="control" value="更新时间：2026-11-04"><span>—</span><input class="control" value="2026-12-04"></div></div>
+        <div class="field wide"><input id="orderSearch" class="control" placeholder="OA订单编号/原始平台订单编号/物流商单号"></div>
       </div>
       <div class="search-actions"><button id="resetBtn" class="btn">重置</button><button id="queryBtn" class="btn primary">查询</button></div>
     </section>
@@ -209,54 +216,59 @@
     <section class="panel list-panel">
       <div class="toolbar">
         <div class="toolbar-title">匹配记录列表<span>查询到 2,846 条</span></div>
-        <div class="toolbar-right">
-          <div class="legend"><span><i style="background:#d92d20"></i>特别复核</span><span><i style="background:#1f9d68"></i>一般复核</span></div>
-          <button id="exportBtn" class="btn ghost-primary">⇩ 导出</button>
-          <button class="btn" onclick="showToast('已刷新最新匹配记录')">↻ 刷新</button>
-        </div>
+        <div class="toolbar-right"><button id="exportBtn" class="btn ghost-primary">⇩ 导出</button></div>
       </div>
       <div class="table-wrap">
         <table id="recordTable">
           <thead>
             <tr>
-              <th rowspan="2" style="width:42px"><input type="checkbox" class="row-check"></th>
               <th rowspan="2" style="width:135px">OA订单编号</th>
-              <th rowspan="2">平台</th>
               <th rowspan="2">原始平台订单编号</th>
               <th rowspan="2">物流商单号</th>
-              <th rowspan="2">处理中心 / 仓库</th>
-              <th rowspan="2">国家 / 州省 / 邮编</th>
-              <th rowspan="2">分区</th>
+              <th rowspan="2">产品编号 × 数量</th>
+              <th rowspan="2">平台</th>
+              <th rowspan="2">销售组</th>
+              <th rowspan="2">业务员</th>
+              <th rowspan="2">卖家账号</th>
+              <th rowspan="2">国家 / 邮编</th>
+              <th rowspan="2">当天汇率</th>
               <th colspan="2" class="group-head warehouse-head">海外仓尺寸重量信息</th>
               <th colspan="2" class="group-head oa-head">OA尺寸重量信息</th>
               <th rowspan="2" class="group-head actual-head">匹配规格来源</th>
-              <th colspan="9" class="group-head warehouse-fee-head">海外仓尺寸计费信息</th>
-              <th colspan="9" class="group-head oa-fee-head">OA尺寸计费信息</th>
+              <th rowspan="2">订单当前渠道 / 公司运费</th>
+              <th colspan="13" class="group-head warehouse-fee-head">海外仓尺寸计费信息</th>
+              <th colspan="13" class="group-head oa-fee-head">OA尺寸计费信息</th>
               <th rowspan="2" class="diff-head">总费用差异<span class="sub">OA－海外仓</span></th>
-              <th rowspan="2">当前公司运费</th>
-              <th rowspan="2">复核类型</th>
-              <th rowspan="2">创建时间</th>
-              <th rowspan="2">更新时间</th>
+              <th rowspan="2">创建信息</th>
+              <th rowspan="2">更新信息</th>
             </tr>
             <tr>
               <th class="warehouse-sub">尺寸</th>
               <th class="warehouse-sub">产品重</th>
               <th class="oa-sub">尺寸</th>
               <th class="oa-sub">产品重</th>
+              <th class="warehouse-fee-sub">匹配处理中心 / 仓库</th>
+              <th class="warehouse-fee-sub">承运商</th>
+              <th class="warehouse-fee-sub">匹配渠道</th>
+              <th class="warehouse-fee-sub">分区</th>
               <th class="warehouse-fee-sub">计费尺寸</th>
               <th class="warehouse-fee-sub">计费重量</th>
               <th class="warehouse-fee-sub">计费体积重</th>
               <th class="warehouse-fee-sub">实际计费重</th>
-              <th class="warehouse-fee-sub">匹配渠道</th>
+              <th class="warehouse-fee-sub">币种</th>
               <th class="warehouse-fee-sub">基础运费</th>
               <th class="warehouse-fee-sub">附加费</th>
               <th class="warehouse-fee-sub">其他杂费合计</th>
               <th class="warehouse-fee-sub">总费用</th>
+              <th class="oa-fee-sub">匹配处理中心 / 仓库</th>
+              <th class="oa-fee-sub">承运商</th>
+              <th class="oa-fee-sub">匹配渠道</th>
+              <th class="oa-fee-sub">分区</th>
               <th class="oa-fee-sub">计费尺寸</th>
               <th class="oa-fee-sub">计费重量</th>
               <th class="oa-fee-sub">计费体积重</th>
               <th class="oa-fee-sub">实际计费重</th>
-              <th class="oa-fee-sub">匹配渠道</th>
+              <th class="oa-fee-sub">币种</th>
               <th class="oa-fee-sub">基础运费</th>
               <th class="oa-fee-sub">附加费</th>
               <th class="oa-fee-sub">其他杂费合计</th>
@@ -265,108 +277,88 @@
           </thead>
           <tbody>
             <tr data-order="A261102010175">
-              <td><input type="checkbox" class="row-check"></td>
               <td><span class="order-id" onclick="openDrawer('A261102010175','system-alert')">A261102010175</span></td>
               <td>eBay</td>
               <td>G1378-261102-0879</td>
               <td>YT12641021462819497</td>
-              <td>西邮处理中心<span class="sub">西邮美南6号仓</span></td>
-              <td>美国 · TX<span class="sub">76051</span></td>
-              <td><strong>4区</strong></td>
+              <td>美国<span class="sub">76051</span></td>
               <td>25.5 × 22.3 × 21.6 cm</td><td>0.633 kg</td>
               <td>21.0 × 20.0 × 20.0 cm</td><td>0.604 kg</td>
               <td><span class="pill blue">海外仓规格</span></td>
-              <td>25.5 × 22.3 × 21.6 cm</td><td>0.633 kg</td><td>1.535 kg</td><td><strong>1.535 kg</strong></td><td>西邮-US-VC-PO-LTL-卡派<span class="sub">GCUS-V3US-LTL · 当前订单渠道</span></td>
+              <td>西邮处理中心<span class="sub">西邮美南6号仓</span></td><td>西邮-US-VC-PO-LTL-卡派<span class="sub">GCUS-V3US-LTL</span></td><td><strong>4区</strong></td><td>25.5 × 22.3 × 21.6 cm</td><td>0.633 kg</td><td>1.535 kg</td><td><strong>1.535 kg</strong></td>
               <td class="money">USD 53.0845<span class="sub">CNY 378.4020</span></td><td class="money">USD 6.8326<span class="sub">CNY 48.7048</span></td><td class="money">USD 0.0000<span class="sub">CNY 0.0000</span></td><td class="money">USD 59.9171<span class="sub">CNY 427.1068</span></td>
-              <td>21.0 × 20.0 × 20.0 cm</td><td>0.604 kg</td><td>1.680 kg</td><td><strong>1.680 kg</strong></td><td>谷仓-US-UPS-GROUND<span class="sub">GC-US-UPS-GROUND</span></td>
-              <td class="money">USD 55.8647<span class="sub">CNY 398.2200</span></td><td class="money">USD 8.2436<span class="sub">CNY 58.7630</span></td><td class="money">USD 0.0000<span class="sub">CNY 0.0000</span></td><td class="money">USD 64.1083<span class="sub">CNY 456.9830</span></td>
+              <td>谷仓处理中心<span class="sub">谷仓美西仓</span></td><td>谷仓-US-UPS-GROUND<span class="sub">GC-US-UPS-GROUND</span></td><td><strong>5区</strong></td><td>21.0 × 20.0 × 20.0 cm</td><td>0.604 kg</td><td>1.680 kg</td><td><strong>1.680 kg</strong></td>
+              <td class="money">EUR 51.5303<span class="sub">CNY 398.2200</span></td><td class="money">EUR 7.6040<span class="sub">CNY 58.7630</span></td><td class="money">EUR 0.0000<span class="sub">CNY 0.0000</span></td><td class="money">EUR 59.1343<span class="sub">CNY 456.9830</span></td>
               <td><span class="diff-up">+USD 4.1912 / +6.99%</span><span class="sub">+CNY 29.8762</span></td>
-              <td class="money">CNY 427.1068<span class="sub">系统计算 · 海外仓规格</span></td>
-              <td><span class="pill red">特别复核</span></td>
-              <td>2026-11-21 08:20:16</td>
-              <td>2026-11-23 10:11:55</td>
+              <td class="money">GCUS-V3US-LTL<span class="sub">CNY 427.1068 · 系统计算</span></td>
+              <td>2026-11-21 08:20:16<span class="sub">创建人：系统</span></td>
+              <td>2026-11-23 10:11:55<span class="sub">更新人：张敏</span></td>
             </tr>
             <tr data-order="A261102040571">
-              <td><input type="checkbox" class="row-check"></td>
               <td><span class="order-id" onclick="openDrawer('A261102040571','fedex')">A261102040571</span></td>
               <td>AmazonVC</td>
               <td>7V421IPQ-112</td>
               <td>GCUS-V3US-1870100956D2</td>
-              <td>西邮处理中心<span class="sub">西邮美南6号仓</span></td>
-              <td>美国 · CA<span class="sub">91761</span></td>
-              <td><strong>8区</strong></td>
+              <td>美国<span class="sub">91761</span></td>
               <td>120.0 × 42.0 × 38.0 cm</td><td>46.000 kg</td>
               <td>116.8 × 40.6 × 35.6 cm</td><td>44.906 kg</td>
               <td><span class="pill blue">海外仓规格</span></td>
-              <td>48 × 17 × 15 in</td><td>101.200 lb</td><td>39.942 kg</td><td><strong>101.200 lb</strong></td><td>谷仓-US-FEDEX-GROUND<span class="sub">GC-US-FEDEX-GROUND · 当前订单渠道</span></td>
+              <td>谷仓处理中心<span class="sub">谷仓美西2号仓</span></td><td>谷仓-US-FEDEX-GROUND<span class="sub">GC-US-FEDEX-GROUND</span></td><td><strong>8区</strong></td><td>48 × 17 × 15 in</td><td>101.200 lb</td><td>39.942 kg</td><td><strong>101.200 lb</strong></td>
               <td class="money">USD 113.9884<span class="sub">CNY 812.5433</span></td><td class="money">USD 7.0143<span class="sub">CNY 50.0000</span></td><td class="money">USD 0.0000<span class="sub">CNY 0.0000</span></td><td class="money">USD 121.0027<span class="sub">CNY 862.5433</span></td>
-              <td>46 × 16 × 14 in</td><td>99.000 lb</td><td>33.638 kg</td><td><strong>99.000 lb</strong></td><td>谷仓-US-UPS-GROUND<span class="sub">GC-US-UPS-GROUND</span></td>
+              <td>谷仓处理中心<span class="sub">谷仓美西2号仓</span></td><td>谷仓-US-UPS-GROUND<span class="sub">GC-US-UPS-GROUND</span></td><td><strong>7区</strong></td><td>46 × 16 × 14 in</td><td>99.000 lb</td><td>33.638 kg</td><td><strong>99.000 lb</strong></td>
               <td class="money">USD 111.0000<span class="sub">CNY 791.2413</span></td><td class="money">USD 7.3000<span class="sub">CNY 52.0300</span></td><td class="money">USD 0.0000<span class="sub">CNY 0.0000</span></td><td class="money">USD 118.3000<span class="sub">CNY 843.2713</span></td>
               <td><span class="diff-down">-USD 2.7027 / -2.23%</span><span class="sub">-CNY 19.2720</span></td>
-              <td class="money">CNY 862.5433<span class="sub">系统计算 · 海外仓规格</span></td>
-              <td><span class="pill green">一般复核</span></td>
-              <td>2026-11-22 09:38:50</td>
-              <td>2026-11-23 09:38:50</td>
+              <td class="money">GC-US-FEDEX-GROUND<span class="sub">CNY 862.5433 · 系统计算</span></td>
+              <td>2026-11-22 09:38:50<span class="sub">创建人：系统</span></td>
+              <td>2026-11-23 09:38:50<span class="sub">更新人：系统</span></td>
             </tr>
             <tr data-order="A261108006284">
-              <td><input type="checkbox" class="row-check"></td>
               <td><span class="order-id" onclick="openDrawer('A261108006284','manual')">A261108006284</span></td>
               <td>Wayfair</td>
               <td>WF-88450129</td>
               <td>GC-WF-20261108006284</td>
-              <td>谷仓处理中心<span class="sub">谷仓美东仓</span></td>
-              <td>美国 · NJ<span class="sub">07001</span></td>
-              <td><strong>5区</strong></td>
+              <td>美国<span class="sub">07001</span></td>
               <td>—</td><td>—</td><td>—</td><td>—</td><td><span class="pill gray">—</span></td>
-              <td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>
-              <td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>
+              <td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>
+              <td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>
               <td>—</td>
-              <td class="money manual-fee">1,967.6904 CNY<span class="sub">人工导入</span></td>
-              <td><span class="pill orange">不参与复核</span></td>
-              <td>2026-11-20 12:06:42</td>
-              <td>2026-11-22 17:26:14</td>
+              <td class="money manual-fee">GC-WF-LTL<span class="sub">1,967.6904 CNY · 人工导入</span></td>
+              <td>2026-11-20 12:06:42<span class="sub">创建人：王莉</span></td>
+              <td>2026-11-22 17:26:14<span class="sub">更新人：王莉</span></td>
             </tr>
             <tr data-order="A261115003892">
-              <td><input type="checkbox" class="row-check"></td>
-              <td><span class="order-id" onclick="openDrawer('A261115003892','system-alert')">A261115003892</span></td>
+              <td><span class="order-id" onclick="openDrawer('A261115003892','failed')">A261115003892</span></td>
               <td>Amazon</td>
               <td>114-9385620-001</td>
               <td>WNT-GB-20261115003892</td>
-              <td>万邑通处理中心<span class="sub">万邑通英国仓</span></td>
-              <td>英国 · London<span class="sub">SW1A 1AA</span></td>
-              <td><strong>UK-2区</strong></td>
+              <td>英国<span class="sub">SW1A 1AA</span></td>
               <td>—<span class="sub">部分产品缺失</span></td><td>—</td>
               <td>52.0 × 35.0 × 22.0 cm</td><td>5.000 kg</td>
               <td><span class="pill green">OA产品规格</span></td>
-              <td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>
-              <td>52.0 × 35.0 × 22.0 cm</td><td>5.000 kg</td><td>8.008 kg</td><td><strong>8.100 kg</strong></td><td>WNT-UK-DPD-HOME<span class="sub">DPD住宅派送 · 当前订单渠道</span></td>
+              <td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>
+              <td>万邑通处理中心<span class="sub">万邑通英国仓</span></td><td>WNT-UK-DPD-HOME<span class="sub">DPD住宅派送</span></td><td><strong>UK-2区</strong></td><td>52.0 × 35.0 × 22.0 cm</td><td>5.000 kg</td><td>8.008 kg</td><td><strong>8.100 kg</strong></td>
               <td class="money">GBP 12.2400<span class="sub">CNY 110.5920</span></td><td class="money">GBP 1.1800<span class="sub">CNY 10.6630</span></td><td class="money">GBP 0.0000<span class="sub">CNY 0.0000</span></td><td class="money">GBP 13.4200<span class="sub">CNY 121.2550</span></td>
               <td>—</td>
-              <td class="money">CNY 121.2550<span class="sub">系统计算 · OA产品规格</span></td>
-              <td><span class="pill red">特别复核</span></td>
-              <td>2026-11-20 10:12:05</td>
-              <td>2026-11-22 14:06:22</td>
+              <td class="money">WNT-UK-DPD-HOME<span class="sub">CNY 121.2550 · 系统计算</span></td>
+              <td>2026-11-20 10:12:05<span class="sub">创建人：系统</span></td>
+              <td>2026-11-22 14:06:22<span class="sub">更新人：陈浩</span></td>
             </tr>
             <tr data-order="A261120019936">
-              <td><input type="checkbox" class="row-check"></td>
-              <td><span class="order-id" onclick="openDrawer('A261120019936','system-ok')">A261120019936</span></td>
+              <td><span class="order-id" onclick="openDrawer('A261120019936','failed-box')">A261120019936</span></td>
               <td>eBay</td>
               <td>18-12065-98122</td>
               <td>GC-CA-20261120019936</td>
-              <td>谷仓处理中心<span class="sub">谷仓加拿大仓</span></td>
-              <td>加拿大 · ON<span class="sub">M5V 2T6</span></td>
-              <td><strong>CA-3区</strong></td>
+              <td>加拿大<span class="sub">M5V 2T6</span></td>
               <td>—<span class="sub">部分产品缺失</span></td><td>—</td>
               <td>36.0 × 28.0 × 14.0 cm</td><td>2.700 kg</td>
               <td><span class="pill purple">OA装箱规格</span></td>
-              <td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>
-              <td>36.0 × 28.0 × 14.0 cm</td><td>2.700 kg</td><td>2.822 kg</td><td><strong>3.000 kg</strong></td><td>GC-CA-UPS-STANDARD<span class="sub">UPS Standard · 当前订单渠道</span></td>
+              <td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>
+              <td>谷仓处理中心<span class="sub">谷仓加拿大仓</span></td><td>GC-CA-UPS-STANDARD<span class="sub">UPS Standard</span></td><td><strong>CA-3区</strong></td><td>36.0 × 28.0 × 14.0 cm</td><td>2.700 kg</td><td>2.822 kg</td><td><strong>3.000 kg</strong></td>
               <td class="money">EUR 10.6290<span class="sub">CNY 82.1300</span></td><td class="money">EUR 0.0000<span class="sub">CNY 0.0000</span></td><td class="money">EUR 0.0000<span class="sub">CNY 0.0000</span></td><td class="money">EUR 10.6290<span class="sub">CNY 82.1300</span></td>
               <td>—</td>
-              <td class="money">CNY 82.1300<span class="sub">系统计算 · OA装箱规格</span></td>
-              <td><span class="pill green">一般复核</span></td>
-              <td>2026-11-21 11:48:09</td>
-              <td>2026-11-21 11:48:09</td>
+              <td class="money">GC-CA-UPS-STANDARD<span class="sub">CNY 82.1300 · 系统计算</span></td>
+              <td>2026-11-21 11:48:09<span class="sub">创建人：赵雪</span></td>
+              <td>2026-11-21 11:48:09<span class="sub">更新人：赵雪</span></td>
             </tr>
           </tbody>
         </table>
@@ -379,17 +371,16 @@
     <aside class="drawer">
       <div class="drawer-head"><h2>尾程匹配记录详情</h2><span id="recordNo" class="record-no"></span><button class="close" onclick="closeDrawer()">×</button></div>
       <div class="drawer-body">
-        <div id="detailNotice" class="notice"><strong>最新有效结果</strong>此处展示匹配时点定存数据，不随海外仓或OA产品规格后续调整而变化。</div>
+        <div id="detailNotice" class="notice"><strong>当前定存结果</strong>此处展示匹配时点定存数据，不随海外仓或OA产品规格后续调整而变化。</div>
         <section class="detail-card">
-          <div class="card-title">固定计算条件</div>
+          <div class="card-title">订单实际保存结果</div>
           <div class="summary-grid">
-            <div class="summary-item"><label>订单编号</label><span id="detailOrder">A261102010175</span></div>
-            <div class="summary-item"><label>处理中心 / 仓库</label><span>西邮处理中心 / 西邮美南6号仓</span></div>
-            <div class="summary-item"><label>承运商</label><span id="detailCarrier">UPS</span></div>
-            <div class="summary-item"><label>分区</label><span>4区</span></div>
-            <div class="summary-item"><label>国家 / 州 / 城市 / 邮编</label><span>US / TX / GRAPEVINE / 76051</span></div>
-            <div class="summary-item"><label>体积系数</label><span id="detailCoefficient">8000 cm³/kg</span></div>
-            <div class="summary-item"><label>基础运费币种 / 汇率</label><span>USD / 7.128300</span></div>
+            <div class="summary-item"><label>OA订单编号</label><span id="detailOrder">A261102010175</span></div>
+            <div class="summary-item"><label>订单当前处理中心 / 仓库</label><span id="detailCurrentLocation">西邮处理中心 / 西邮美南6号仓</span></div>
+            <div class="summary-item"><label>订单当前渠道 / 分区</label><span id="detailCurrentChannel">GCUS-V3US-LTL / 4区</span></div>
+            <div class="summary-item"><label>订单当前公司运费</label><span id="detailCurrentFee">CNY 427.1068</span></div>
+            <div class="summary-item"><label>国家 / 邮编</label><span id="detailAddress">US / 76051</span></div>
+            <div class="summary-item"><label>当天汇率</label><span id="detailOrderRate">7.128300</span></div>
             <div class="summary-item"><label>运费来源</label><span id="feeSource">系统计算</span></div>
             <div class="summary-item"><label>匹配规格来源</label><span id="detailSpecSource">海外仓规格</span></div>
           </div>
@@ -403,19 +394,26 @@
           </div>
           <div id="compare" class="tab-pane active">
             <table class="compare-table">
-              <thead><tr><th>指标</th><th>海外仓尺寸计费数据</th><th>OA尺寸计费数据</th><th>差异（OA－海外仓）</th></tr></thead>
+          <thead><tr><th>指标</th><th>海外仓尺寸计费信息</th><th>OA尺寸计费信息</th><th>差异（OA－海外仓）</th></tr></thead>
               <tbody id="compareBody">
+                <tr><td class="metric">匹配处理中心</td><td>西邮处理中心</td><td>谷仓处理中心</td><td>—</td></tr>
+                <tr><td class="metric">匹配仓库</td><td>西邮美南6号仓</td><td>谷仓美西仓</td><td>—</td></tr>
+                <tr><td class="metric">匹配渠道</td><td>GCUS-V3US-LTL</td><td>GC-US-UPS-GROUND</td><td>—</td></tr>
+                <tr><td class="metric">承运商</td><td>西邮物流</td><td>谷仓物流</td><td>—</td></tr>
+                <tr><td class="metric">分区</td><td>4区</td><td>5区</td><td>—</td></tr>
+                <tr><td class="metric">体积系数</td><td>8000</td><td>5000</td><td>—</td></tr>
+            <tr><td class="metric">币种</td><td>USD</td><td>EUR</td><td>—</td></tr>
+            <tr><td class="metric">计费汇率</td><td>7.128300</td><td>7.727900</td><td>—</td></tr>
                 <tr><td class="metric">计费尺寸</td><td>25.5 × 22.3 × 21.6 cm</td><td>28.0 × 24.0 × 24.0 cm</td><td class="diff-up">+2.5 / +1.7 / +2.4 cm</td><td>2.5 / 1.7 / 2.4 cm</td><td class="diff-up">+9.80% / +7.62% / +11.11%</td></tr>
-                <tr><td class="metric">产品重量</td><td>0.633 kg</td><td>0.604 kg</td><td class="diff-down">-0.029 kg</td><td>0.029 kg</td><td class="diff-down">-4.58%</td></tr>
+            <tr><td class="metric">计费重量</td><td>0.633 kg</td><td>0.604 kg</td><td class="diff-down">-0.029 kg</td><td>0.029 kg</td><td class="diff-down">-4.58%</td></tr>
                 <tr><td class="metric">计费体积重</td><td>1.535 kg</td><td>2.112 kg</td><td class="diff-up">+0.577 kg</td><td>0.577 kg</td><td class="diff-up">+37.59%</td></tr>
                 <tr><td class="metric">实际计费重</td><td>1.535 kg</td><td>2.112 kg</td><td class="diff-up">+0.577 kg</td><td>0.577 kg</td><td class="diff-up">+37.59%</td></tr>
-                <tr><td class="metric">基础运费</td><td>USD 53.0845<span class="sub">CNY 378.4020</span></td><td>USD 55.8647<span class="sub">CNY 398.2200</span></td><td class="diff-up">+USD 2.7802<span class="sub">+CNY 19.8180</span></td><td>USD 2.7802<span class="sub">CNY 19.8180</span></td><td class="diff-up">+5.24%</td></tr>
-                <tr><td class="metric">附加费</td><td>USD 6.8326<span class="sub">CNY 48.7048</span></td><td>USD 8.2436<span class="sub">CNY 58.7630</span></td><td class="diff-up">+USD 1.4110<span class="sub">+CNY 10.0582</span></td><td>USD 1.4110<span class="sub">CNY 10.0582</span></td><td class="diff-up">+20.65%</td></tr>
-                <tr><td class="metric">其他杂费合计</td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>0.00%</td></tr>
-                <tr><td class="metric">尾程总费用</td><td><strong>USD 59.9171</strong><span class="sub">CNY 427.1068</span></td><td><strong>USD 64.1083</strong><span class="sub">CNY 456.9830</span></td><td class="diff-up">+USD 4.1912<span class="sub">+CNY 29.8762</span></td><td><strong>USD 4.1912</strong><span class="sub">CNY 29.8762</span></td><td class="diff-up">+6.99%</td></tr>
+                <tr><td class="metric">基础运费</td><td>USD 53.0845<span class="sub">CNY 378.4020</span></td><td>EUR 51.5303<span class="sub">CNY 398.2200</span></td><td class="diff-up">+CNY 19.8180</td></tr>
+                <tr><td class="metric">附加费</td><td>USD 6.8326<span class="sub">CNY 48.7048</span></td><td>EUR 7.6040<span class="sub">CNY 58.7630</span></td><td class="diff-up">+CNY 10.0582</td></tr>
+                <tr><td class="metric">其他杂费合计</td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>EUR 0.0000<span class="sub">CNY 0.0000</span></td><td>CNY 0.0000</td></tr>
+            <tr><td class="metric">总费用</td><td><strong>USD 59.9171</strong><span class="sub">CNY 427.1068</span></td><td><strong>EUR 59.1343</strong><span class="sub">CNY 456.9830</span></td><td><span class="empty-dash">—</span><span class="sub">币种不一致，无法计算</span></td></tr>
               </tbody>
             </table>
-            <div id="resultNote" class="footer-note">复核类型：特别复核</div>
           </div>
           <div id="product" class="tab-pane">
             <div class="product-detail-note">散货或多产品订单按产品逐行展示基础规格；匹配规格来源及计费尺寸、重量为订单级结果，跨产品合并展示。</div>
@@ -435,17 +433,17 @@
             </table>
           </div>
           <div id="fee" class="tab-pane">
-            <div class="fee-compare-note">按费用项名称进行左右对比；两侧均存在的同名费用项优先展示，仅一侧存在的费用项统一排在明细末尾。</div>
+            <div class="fee-compare-note">按费用项分类＋费用项名称进行左右对比；两侧均存在的同一费用项优先展示，仅一侧存在的费用项统一排在明细末尾。</div>
             <table class="fee-compare-table">
               <thead><tr><th>费用项分类</th><th>费用项名称</th><th>海外仓尺寸计费信息<span class="sub">GCUS-V3US-LTL</span></th><th>OA尺寸计费信息<span class="sub">GC-US-UPS-GROUND</span></th><th>差异（OA－海外仓）</th></tr></thead>
               <tbody>
-                <tr><td>基础运费</td><td><strong>基础运费</strong></td><td>USD 53.0845<span class="sub">CNY 378.4020</span></td><td>USD 55.8647<span class="sub">CNY 398.2200</span></td><td class="diff-up">+USD 2.7802<span class="sub">+CNY 19.8180</span></td></tr>
-                <tr><td>附加费</td><td>住宅地址附加费</td><td>USD 4.0000<span class="sub">CNY 28.5132</span></td><td>USD 4.0000<span class="sub">CNY 28.5132</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td></tr>
-                <tr><td>附加费</td><td>燃油附加费</td><td>USD 1.5000<span class="sub">CNY 10.6925</span></td><td>USD 1.5000<span class="sub">CNY 10.6925</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td></tr>
+                <tr><td>基础运费</td><td><strong>基础运费</strong></td><td>USD 53.0845<span class="sub">CNY 378.4020</span></td><td>EUR 51.5303<span class="sub">CNY 398.2200</span></td><td class="diff-up">+CNY 19.8180</td></tr>
+                <tr><td>附加费</td><td>住宅地址附加费</td><td>USD 4.0000<span class="sub">CNY 28.5132</span></td><td>EUR 4.0000<span class="sub">CNY 30.9116</span></td><td class="diff-up">+CNY 2.3984</td></tr>
+                <tr><td>附加费</td><td>燃油附加费</td><td>USD 1.5000<span class="sub">CNY 10.6925</span></td><td>EUR 1.5000<span class="sub">CNY 11.5919</span></td><td class="diff-up">+CNY 0.8994</td></tr>
                 <tr class="single-side"><td>其他杂费</td><td>偏远地区附加费<span class="fee-side-tag">仅海外仓</span></td><td>USD 1.3326<span class="sub">CNY 9.4991</span></td><td class="empty-dash">—</td><td class="diff-down">-USD 1.3326<span class="sub">-CNY 9.4991</span></td></tr>
-                <tr class="single-side"><td>附加费</td><td>超长附加费<span class="fee-side-tag">仅OA</span></td><td class="empty-dash">—</td><td>USD 2.7436<span class="sub">CNY 19.5573</span></td><td class="diff-up">+USD 2.7436<span class="sub">+CNY 19.5573</span></td></tr>
+                <tr class="single-side"><td>附加费</td><td>超长附加费<span class="fee-side-tag">仅OA</span></td><td class="empty-dash">—</td><td>EUR 2.1040<span class="sub">CNY 16.2595</span></td><td class="diff-up">+CNY 16.2595</td></tr>
               </tbody>
-              <tfoot><tr><td colspan="2"><strong>尾程总费用</strong></td><td><strong>USD 59.9171</strong><span class="sub">CNY 427.1068</span></td><td><strong>USD 64.1083</strong><span class="sub">CNY 456.9830</span></td><td class="diff-up"><strong>+USD 4.1912</strong><span class="sub">+CNY 29.8762</span></td></tr></tfoot>
+          <tfoot><tr><td colspan="2"><strong>总费用</strong></td><td><strong>USD 59.9171</strong><span class="sub">CNY 427.1068</span></td><td><strong>EUR 59.1343</strong><span class="sub">CNY 456.9830</span></td><td><span class="empty-dash">—</span><span class="sub">币种不一致，无法计算</span></td></tr></tfoot>
             </table>
           </div>
         </section>
@@ -462,15 +460,16 @@
           <div class="sheet-title">Sheet 1：订单维度对比 <span>列表字段＋OA尺寸重量及双边计算结果</span></div>
           <table class="export-fields">
             <tbody>
-              <tr><th>订单标识</th><td>OA订单编号、平台、原始平台订单编号、物流商单号</td></tr>
-              <tr><th>匹配条件</th><td>处理中心、仓库、国家、州省、邮编、分区、承运商、匹配规格来源</td></tr>
+              <tr><th>订单标识及归属</th><td>OA订单编号、原始平台订单编号、物流商单号、产品编号及数量、平台、销售组、业务员、卖家账号</td></tr>
+              <tr><th>订单实际保存结果</th><td>订单当前渠道、分区、当前公司运费、运费来源、匹配规格来源</td></tr>
+          <tr><th>公共计算条件</th><td>国家、邮编、订单币种、当天汇率</td></tr>
               <tr><th>海外仓尺寸重量</th><td>海外仓尺寸长(cm)、海外仓尺寸宽(cm)、海外仓尺寸高(cm)、海外仓产品重(kg)</td></tr>
               <tr><th>OA尺寸重量</th><td>OA规格来源、OA尺寸长(cm)、OA尺寸宽(cm)、OA尺寸高(cm)、OA产品重(kg)</td></tr>
-              <tr><th>海外仓尺寸计费信息</th><td>计费尺寸及单位、计费重量及单位、计费体积重(kg)、实际计费重、匹配渠道、基础运费/附加费/其他杂费合计/总费用（原币及CNY）</td></tr>
-              <tr><th>OA尺寸计费信息</th><td>计费尺寸及单位、计费重量及单位、计费体积重(kg)、实际计费重、匹配渠道、基础运费/附加费/其他杂费合计/总费用（原币及CNY）</td></tr>
-              <tr><th>费用差异</th><td>总费用差异（OA－海外仓，原币及CNY）、总费用差异比例</td></tr>
-              <tr><th>订单生效费用</th><td>当前公司运费、运费来源；系统计算时取匹配规格来源对应计费信息的总费用，人工导入时取人工导入金额</td></tr>
-              <tr><th>复核与时间</th><td>复核类型、创建时间、更新时间</td></tr>
+          <tr><th>海外仓尺寸计费信息</th><td>匹配处理中心及仓库、承运商、匹配渠道、分区编号及名称、体积系数、计费尺寸及单位、计费重量及单位、计费体积重及单位、实际计费重及单位、币种及计费汇率、基础运费/附加费/其他杂费合计/总费用（原币及CNY）</td></tr>
+          <tr><th>OA尺寸计费信息</th><td>匹配处理中心及仓库、承运商、匹配渠道、分区编号及名称、体积系数、计费尺寸及单位、计费重量及单位、计费体积重及单位、实际计费重及单位、币种及计费汇率、基础运费/附加费/其他杂费合计/总费用（原币及CNY）</td></tr>
+              <tr><th>费用差异</th><td>总费用差异（OA－海外仓，原币及CNY）、总费用差异比例、无法计算原因；两侧总费用币种一致时才计算</td></tr>
+              <tr><th>订单实际保存费用</th><td>当前公司运费、运费来源；取本次操作后订单实际保存结果</td></tr>
+              <tr><th>操作信息</th><td>创建信息（创建时间、创建人）、更新信息（更新时间、更新人）</td></tr>
             </tbody>
           </table>
         </div>
@@ -478,10 +477,10 @@
           <div class="sheet-title">Sheet 2：费用项差异明细 <span>同一订单可导出多行费用项</span></div>
           <table class="export-fields">
             <tbody>
-              <tr><th>订单及渠道</th><td>OA订单编号、平台、原始平台订单编号、物流商单号、海外仓尺寸匹配渠道、OA尺寸匹配渠道、承运商、分区</td></tr>
-              <tr><th>费用项</th><td>费用项分类、费用项名称、原币币种、汇率</td></tr>
-              <tr><th>海外仓尺寸计费信息</th><td>海外仓尺寸匹配金额(原币)、海外仓尺寸匹配金额(CNY)</td></tr>
-              <tr><th>OA尺寸计费信息</th><td>OA尺寸匹配金额(原币)、OA尺寸匹配金额(CNY)</td></tr>
+              <tr><th>订单及渠道</th><td>OA订单编号、平台、原始平台订单编号、物流商单号、海外仓侧匹配处理中心/仓库/承运商/渠道/分区、OA侧匹配处理中心/仓库/承运商/渠道/分区</td></tr>
+              <tr><th>费用项</th><td>费用项分类、费用项名称</td></tr>
+              <tr><th>海外仓尺寸计费信息</th><td>海外仓尺寸原币币种、汇率、匹配金额(原币)、匹配金额(CNY)</td></tr>
+              <tr><th>OA尺寸计费信息</th><td>OA尺寸原币币种、汇率、匹配金额(原币)、匹配金额(CNY)</td></tr>
               <tr><th>费用项差异</th><td>差异金额(原币)、差异金额(CNY)、差异绝对值(原币)、差异绝对值(CNY)、差异比例</td></tr>
             </tbody>
           </table>
@@ -493,6 +492,50 @@
   <div id="toast" class="toast"></div>
 
   <script>
+    function buildCell(html,className){
+      var td=document.createElement('td');
+      td.innerHTML=html;
+      if(className)td.className=className;
+      return td;
+    }
+    function normalizeMainTableRows(){
+      var rowData={
+        'A261102010175':{product:'I500385102A1 × 1<span class="sub">I870100956D2 × 2<br>I300761882B1 × 1</span>',group:'海外仓一组',sales:'张敏',seller:'ebay_us_imc',rate:'7.128300',warehouseCarrier:'西邮物流',oaCarrier:'谷仓物流',warehouseCurrency:'USD',oaCurrency:'EUR',feeDiff:''},
+        'A261102040571':{product:'I870100956D2 × 1',group:'海外仓一组',sales:'李倩',seller:'amazon_vc_us',rate:'7.128300',warehouseCarrier:'谷仓物流',oaCarrier:'谷仓物流',warehouseCurrency:'USD',oaCurrency:'USD',feeDiff:'-2.7027'},
+        'A261108006284':{product:'I400628415A2 × 2',group:'海外仓二组',sales:'王莉',seller:'wayfair_us',rate:'7.128300',warehouseCarrier:'—',oaCarrier:'—',warehouseCurrency:'—',oaCurrency:'—',feeDiff:''},
+        'A261115003892':{product:'I730038921B1 × 1',group:'欧洲组',sales:'陈浩',seller:'amazon_uk',rate:'9.035400',warehouseCarrier:'—',oaCarrier:'万邑通',warehouseCurrency:'—',oaCurrency:'GBP',feeDiff:''},
+        'A261120019936':{product:'I920019936C3 × 1',group:'北美二组',sales:'赵雪',seller:'ebay_ca',rate:'5.204100',warehouseCarrier:'—',oaCarrier:'谷仓物流',warehouseCurrency:'—',oaCurrency:'EUR',feeDiff:''}
+      };
+      document.querySelectorAll('#recordTable tbody tr').forEach(function(row){
+        if(row.dataset.normalized==='1')return;
+        var old=Array.from(row.children);
+        var data=rowData[row.dataset.order];
+        if(!data||old.length<36)return;
+        if(row.dataset.order==='A261102010175'){
+          old[28].innerHTML='EUR 51.5303<span class="sub">CNY 398.2200</span>';
+          old[29].innerHTML='EUR 7.6040<span class="sub">CNY 58.7630</span>';
+          old[30].innerHTML='EUR 0.0000<span class="sub">CNY 0.0000</span>';
+          old[31].innerHTML='EUR 59.1343<span class="sub">CNY 456.9830</span>';
+          old[32].innerHTML='<span class="empty-dash">—</span><span class="sub">币种不一致，无法计算</span>';
+        }
+        var next=[old[0],old[2],old[3],buildCell(data.product),old[1],buildCell(data.group),buildCell(data.sales),buildCell(data.seller),old[4],buildCell(data.rate)];
+        next=next.concat(old.slice(5,10));
+        next.push(old[33]);
+        next.push(old[10],buildCell(data.warehouseCarrier));
+        next=next.concat(old.slice(11,17));
+        next.push(buildCell(data.warehouseCurrency,'money'));
+        next=next.concat(old.slice(17,21));
+        next.push(old[21],buildCell(data.oaCarrier));
+        next=next.concat(old.slice(22,28));
+        next.push(buildCell(data.oaCurrency,'money'));
+        next=next.concat(old.slice(28,32));
+        next.push(old[32],old[34],old[35]);
+        row.replaceChildren.apply(row,next);
+        row.dataset.feeDiff=data.feeDiff;
+        row.dataset.normalized='1';
+      });
+    }
+    normalizeMainTableRows();
     function showToast(message){
       var toast=document.getElementById('toast');
       toast.textContent=message;
@@ -513,52 +556,141 @@
       document.getElementById('recordNo').textContent='记录号：TM-20261123-000182';
       document.getElementById('detailOrder').textContent=order;
       var compare=document.getElementById('compareBody');
-      var note=document.getElementById('resultNote');
       var feeSource=document.getElementById('feeSource');
       var notice=document.getElementById('detailNotice');
-      var detailCarrier=document.getElementById('detailCarrier');
-      var detailCoefficient=document.getElementById('detailCoefficient');
       var detailSpecSource=document.getElementById('detailSpecSource');
-      detailCarrier.textContent='UPS';
-      detailCoefficient.textContent='8000 cm³/kg';
+      var detailCurrentLocation=document.getElementById('detailCurrentLocation');
+      var detailCurrentChannel=document.getElementById('detailCurrentChannel');
+      var detailCurrentFee=document.getElementById('detailCurrentFee');
+      var detailAddress=document.getElementById('detailAddress');
+      var detailOrderRate=document.getElementById('detailOrderRate');
       detailSpecSource.textContent='海外仓规格';
+      detailCurrentLocation.textContent='西邮处理中心 / 西邮美南6号仓';
+      detailCurrentChannel.textContent='GCUS-V3US-LTL / 4区';
+      detailCurrentFee.textContent='CNY 427.1068';
+        detailAddress.textContent='US / 76051';
+      detailOrderRate.textContent='7.128300';
       if(type==='manual'){
+        detailSpecSource.textContent='—';
+        detailCurrentLocation.textContent='谷仓处理中心 / 谷仓美东仓';
+        detailCurrentChannel.textContent='GC-WF-LTL / —';
+        detailCurrentFee.textContent='CNY 1,967.6904';
+        detailAddress.textContent='US / 07001';
+        detailOrderRate.textContent='7.128300';
         feeSource.innerHTML='<span class="pill orange">人工导入</span>';
-        compare.innerHTML='<tr><td colspan="6" style="text-align:center;padding:38px;color:#7c8798">当前为人工导入运费，不生成OA尺寸与匹配尺寸的系统费用对比。</td></tr>';
-        note.textContent='复核类型：不参与复核；当前公司运费为1,967.6904 CNY。';
-        notice.innerHTML='<strong>人工运费</strong>此记录只保留订单生效人工金额和来源，不将此前系统计算结果作为当前对比结果。';
-      }else if(type==='failed'){
+        compare.innerHTML='<tr><td colspan="4" style="text-align:center;padding:38px;color:#7c8798">当前为人工导入运费，不生成海外仓尺寸与OA尺寸的系统费用对比。</td></tr>';
+        notice.innerHTML='<strong>人工运费</strong>此记录只保留订单实际保存的人工金额和来源，不将此前系统计算结果作为当前对比结果。';
+      }else if(type==='failed'||type==='failed-box'){
+        var isBox=type==='failed-box';
+        detailSpecSource.textContent=isBox?'OA装箱规格':'OA产品规格';
+        detailCurrentLocation.textContent=isBox?'谷仓处理中心 / 谷仓加拿大仓':'万邑通处理中心 / 万邑通英国仓';
+        detailCurrentChannel.textContent=isBox?'GC-CA-UPS-STANDARD / CA-3区':'WNT-UK-DPD-HOME / UK-2区';
+        detailCurrentFee.textContent=isBox?'CNY 82.1300':'CNY 121.2550';
+        detailAddress.textContent=isBox?'CA / M5V 2T6':'GB / SW1A 1AA';
+        detailOrderRate.textContent=isBox?'5.204100':'9.035400';
         feeSource.textContent='系统计算';
-        compare.innerHTML='<tr><td class="metric">匹配尺寸费用</td><td>GBP 10.6786<span class="sub">CNY 96.4810</span></td><td colspan="4" class="empty-dash">OA尺寸数据在该渠道计算失败：尺寸超过允许上限</td></tr><tr><td class="metric">计费重</td><td>6.200 kg</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>';
-        note.textContent='复核类型：特别复核；OA尺寸试算失败：尺寸超过该渠道允许上限。';
-        notice.innerHTML='<strong>最新有效结果</strong>海外仓尺寸计费成功；OA尺寸未匹配到可成功计费的渠道。';
+        compare.innerHTML=isBox?'<tr><td class="metric">匹配处理中心 / 仓库</td><td>—</td><td>谷仓处理中心 / 谷仓加拿大仓</td><td>—</td></tr><tr><td class="metric">承运商</td><td>—</td><td>谷仓物流</td><td>—</td></tr><tr><td class="metric">分区</td><td>—</td><td>CA-3区</td><td>—</td></tr><tr><td class="metric">体积系数</td><td>—</td><td>5000</td><td>—</td></tr><tr><td class="metric">基础运费币种 / 汇率</td><td>—</td><td>EUR / 7.727900</td><td>—</td></tr><tr><td class="metric">计费尺寸</td><td class="empty-dash">—</td><td>36.0 × 28.0 × 14.0 cm</td><td>—</td></tr><tr><td class="metric">实际计费重</td><td>—</td><td>3.000 kg</td><td>—</td></tr><tr><td class="metric">尾程总费用</td><td class="empty-dash">—</td><td>EUR 10.6290<span class="sub">CNY 82.1300</span></td><td>—</td></tr>':'<tr><td class="metric">匹配处理中心 / 仓库</td><td>—</td><td>万邑通处理中心 / 万邑通英国仓</td><td>—</td></tr><tr><td class="metric">承运商</td><td>—</td><td>万邑通</td><td>—</td></tr><tr><td class="metric">分区</td><td>—</td><td>UK-2区</td><td>—</td></tr><tr><td class="metric">体积系数</td><td>—</td><td>5000</td><td>—</td></tr><tr><td class="metric">基础运费币种 / 汇率</td><td>—</td><td>GBP / 9.035400</td><td>—</td></tr><tr><td class="metric">计费尺寸</td><td class="empty-dash">—</td><td>52.0 × 35.0 × 22.0 cm</td><td>—</td></tr><tr><td class="metric">实际计费重</td><td>—</td><td>8.100 kg</td><td>—</td></tr><tr><td class="metric">尾程总费用</td><td class="empty-dash">—</td><td>GBP 13.4200<span class="sub">CNY 121.2550</span></td><td>—</td></tr>';
+        notice.innerHTML='<strong>当前定存结果</strong>OA尺寸计费成功；海外仓侧无结果：部分产品缺少有效海外仓规格，未取得可用运费。无结果侧字段及差异显示“—”，不展示旧成功值，也不以0补齐。';
       }else if(type==='fedex'){
-        detailCarrier.textContent='FedEx';
-        detailCoefficient.textContent='139 in³/lb';
         detailSpecSource.textContent='海外仓规格';
+        detailCurrentLocation.textContent='西邮处理中心 / 西邮美南6号仓';
+        detailCurrentChannel.textContent='GC-US-FEDEX-GROUND / 8区';
+        detailCurrentFee.textContent='CNY 862.5433';
+        detailAddress.textContent='US / 91761';
         feeSource.textContent='系统计算';
-        compare.innerHTML='<tr><td class="metric">计费尺寸</td><td>48 × 17 × 15 in</td><td>46 × 16 × 14 in</td><td class="diff-down">-2 / -1 / -1 in</td><td>2 / 1 / 1 in</td><td class="diff-down">-4.17% / -5.88% / -6.67%</td></tr><tr><td class="metric">产品重量</td><td>101.200 lb</td><td>99.000 lb</td><td class="diff-down">-2.200 lb</td><td>2.200 lb</td><td class="diff-down">-2.17%</td></tr><tr><td class="metric">体积重</td><td>88.058 lb</td><td>74.158 lb</td><td class="diff-down">-13.900 lb</td><td>13.900 lb</td><td class="diff-down">-15.78%</td></tr><tr><td class="metric">计费重</td><td>101.200 lb</td><td>99.000 lb</td><td class="diff-down">-2.200 lb</td><td>2.200 lb</td><td class="diff-down">-2.17%</td></tr><tr><td class="metric">基础运费</td><td>USD 113.9884<span class="sub">CNY 812.5433</span></td><td>USD 113.9884<span class="sub">CNY 812.5433</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>0.00%</td></tr><tr><td class="metric">附加费</td><td>USD 7.0143<span class="sub">CNY 50.0000</span></td><td>USD 7.0143<span class="sub">CNY 50.0000</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>0.00%</td></tr><tr><td class="metric">其他杂费合计</td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>0.00%</td></tr><tr><td class="metric">尾程总费用</td><td><strong>USD 121.0027</strong><span class="sub">CNY 862.5433</span></td><td><strong>USD 121.0027</strong><span class="sub">CNY 862.5433</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td><strong>USD 0.0000</strong><span class="sub">CNY 0.0000</span></td><td>0.00%</td></tr>';
-        note.textContent='复核类型：一般复核';
-        notice.innerHTML='<strong>最新有效结果</strong>海外仓尺寸与OA尺寸分别按各自匹配渠道要求转换计费单位后计算并定存。';
+        compare.innerHTML='<tr><td class="metric">匹配处理中心 / 仓库</td><td>谷仓处理中心 / 谷仓美西2号仓</td><td>谷仓处理中心 / 谷仓美西2号仓</td><td>—</td></tr><tr><td class="metric">承运商</td><td>谷仓物流</td><td>谷仓物流</td><td>—</td></tr><tr><td class="metric">分区</td><td>8区</td><td>7区</td><td>—</td></tr><tr><td class="metric">体积系数</td><td>139</td><td>139</td><td>—</td></tr><tr><td class="metric">基础运费币种 / 汇率</td><td>USD / 7.128300</td><td>USD / 7.128300</td><td>—</td></tr><tr><td class="metric">计费尺寸</td><td>48 × 17 × 15 in</td><td>46 × 16 × 14 in</td><td class="diff-down">-2 / -1 / -1 in</td><td>2 / 1 / 1 in</td><td class="diff-down">-4.17% / -5.88% / -6.67%</td></tr><tr><td class="metric">产品重量</td><td>101.200 lb</td><td>99.000 lb</td><td class="diff-down">-2.200 lb</td><td>2.200 lb</td><td class="diff-down">-2.17%</td></tr><tr><td class="metric">体积重</td><td>88.058 lb</td><td>74.158 lb</td><td class="diff-down">-13.900 lb</td><td>13.900 lb</td><td class="diff-down">-15.78%</td></tr><tr><td class="metric">计费重</td><td>101.200 lb</td><td>99.000 lb</td><td class="diff-down">-2.200 lb</td><td>2.200 lb</td><td class="diff-down">-2.17%</td></tr><tr><td class="metric">基础运费</td><td>USD 113.9884<span class="sub">CNY 812.5433</span></td><td>USD 113.9884<span class="sub">CNY 812.5433</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>0.00%</td></tr><tr><td class="metric">附加费</td><td>USD 7.0143<span class="sub">CNY 50.0000</span></td><td>USD 7.0143<span class="sub">CNY 50.0000</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>0.00%</td></tr><tr><td class="metric">其他杂费合计</td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>0.00%</td></tr><tr><td class="metric">尾程总费用</td><td><strong>USD 121.0027</strong><span class="sub">CNY 862.5433</span></td><td><strong>USD 121.0027</strong><span class="sub">CNY 862.5433</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td><strong>USD 0.0000</strong><span class="sub">CNY 0.0000</span></td><td>0.00%</td></tr>';
+        notice.innerHTML='<strong>当前定存结果</strong>海外仓尺寸与OA尺寸分别按各自匹配渠道要求转换计费单位后计算并定存。';
       }else{
         feeSource.textContent='系统计算';
-        compare.innerHTML='<tr><td class="metric">计费尺寸</td><td>25.5 × 22.3 × 21.6 cm</td><td>28.0 × 24.0 × 24.0 cm</td><td class="diff-up">+2.5 / +1.7 / +2.4 cm</td><td>2.5 / 1.7 / 2.4 cm</td><td class="diff-up">+9.80% / +7.62% / +11.11%</td></tr><tr><td class="metric">产品重量</td><td>0.633 kg</td><td>0.604 kg</td><td class="diff-down">-0.029 kg</td><td>0.029 kg</td><td class="diff-down">-4.58%</td></tr><tr><td class="metric">体积重</td><td>1.535 kg</td><td>2.112 kg</td><td class="diff-up">+0.577 kg</td><td>0.577 kg</td><td class="diff-up">+37.59%</td></tr><tr><td class="metric">计费重</td><td>1.535 kg</td><td>2.112 kg</td><td class="diff-up">+0.577 kg</td><td>0.577 kg</td><td class="diff-up">+37.59%</td></tr><tr><td class="metric">基础运费</td><td>USD 53.0845<span class="sub">CNY 378.4020</span></td><td>USD 55.8647<span class="sub">CNY 398.2200</span></td><td class="diff-up">+USD 2.7802<span class="sub">+CNY 19.8180</span></td><td>USD 2.7802<span class="sub">CNY 19.8180</span></td><td class="diff-up">+5.24%</td></tr><tr><td class="metric">附加费</td><td>USD 6.8326<span class="sub">CNY 48.7048</span></td><td>USD 8.2436<span class="sub">CNY 58.7630</span></td><td class="diff-up">+USD 1.4110<span class="sub">+CNY 10.0582</span></td><td>USD 1.4110<span class="sub">CNY 10.0582</span></td><td class="diff-up">+20.65%</td></tr><tr><td class="metric">其他杂费合计</td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>0.00%</td></tr><tr><td class="metric">尾程总费用</td><td><strong>USD 59.9171</strong><span class="sub">CNY 427.1068</span></td><td><strong>USD 64.1083</strong><span class="sub">CNY 456.9830</span></td><td class="diff-up">+USD 4.1912<span class="sub">+CNY 29.8762</span></td><td><strong>USD 4.1912</strong><span class="sub">CNY 29.8762</span></td><td class="diff-up">+6.99%</td></tr>';
-        note.textContent=type==='system-ok'?'复核类型：一般复核':'复核类型：特别复核';
-        notice.innerHTML='<strong>最新有效结果</strong>此处展示匹配时点定存数据，不随海外仓或OA产品规格后续调整而变化。';
+        compare.innerHTML='<tr><td class="metric">匹配处理中心 / 仓库</td><td>西邮处理中心 / 西邮美南6号仓</td><td>谷仓处理中心 / 谷仓美西仓</td><td>—</td></tr><tr><td class="metric">分区</td><td>4区</td><td>5区</td><td>—</td></tr><tr><td class="metric">体积系数</td><td>8000 cm³/kg</td><td>5000 cm³/kg</td><td>—</td></tr><tr><td class="metric">基础运费币种 / 汇率</td><td>USD / 7.128300</td><td>USD / 7.128300</td><td>—</td></tr><tr><td class="metric">计费尺寸</td><td>25.5 × 22.3 × 21.6 cm</td><td>28.0 × 24.0 × 24.0 cm</td><td class="diff-up">+2.5 / +1.7 / +2.4 cm</td><td>2.5 / 1.7 / 2.4 cm</td><td class="diff-up">+9.80% / +7.62% / +11.11%</td></tr><tr><td class="metric">产品重量</td><td>0.633 kg</td><td>0.604 kg</td><td class="diff-down">-0.029 kg</td><td>0.029 kg</td><td class="diff-down">-4.58%</td></tr><tr><td class="metric">体积重</td><td>1.535 kg</td><td>2.112 kg</td><td class="diff-up">+0.577 kg</td><td>0.577 kg</td><td class="diff-up">+37.59%</td></tr><tr><td class="metric">计费重</td><td>1.535 kg</td><td>2.112 kg</td><td class="diff-up">+0.577 kg</td><td>0.577 kg</td><td class="diff-up">+37.59%</td></tr><tr><td class="metric">基础运费</td><td>USD 53.0845<span class="sub">CNY 378.4020</span></td><td>USD 55.8647<span class="sub">CNY 398.2200</span></td><td class="diff-up">+USD 2.7802<span class="sub">+CNY 19.8180</span></td><td>USD 2.7802<span class="sub">CNY 19.8180</span></td><td class="diff-up">+5.24%</td></tr><tr><td class="metric">附加费</td><td>USD 6.8326<span class="sub">CNY 48.7048</span></td><td>USD 8.2436<span class="sub">CNY 58.7630</span></td><td class="diff-up">+USD 1.4110<span class="sub">+CNY 10.0582</span></td><td>USD 1.4110<span class="sub">CNY 10.0582</span></td><td class="diff-up">+20.65%</td></tr><tr><td class="metric">其他杂费合计</td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>USD 0.0000<span class="sub">CNY 0.0000</span></td><td>0.00%</td></tr><tr><td class="metric">尾程总费用</td><td><strong>USD 59.9171</strong><span class="sub">CNY 427.1068</span></td><td><strong>USD 64.1083</strong><span class="sub">CNY 456.9830</span></td><td class="diff-up">+USD 4.1912<span class="sub">+CNY 29.8762</span></td><td><strong>USD 4.1912</strong><span class="sub">CNY 29.8762</span></td><td class="diff-up">+6.99%</td></tr>';
+        notice.innerHTML='<strong>当前定存结果</strong>此处展示匹配时点定存数据，不随海外仓或OA产品规格后续调整而变化。';
+      }
+      compare.innerHTML=compare.innerHTML.replace(/ cm³\/kg/g,'');
+      if(type!=='manual'&&type!=='failed'&&type!=='failed-box'&&type!=='fedex'){
+        var locationRow=compare.querySelector('tr');
+        if(locationRow)locationRow.insertAdjacentHTML('afterend','<tr><td class="metric">承运商</td><td>西邮物流</td><td>谷仓物流</td><td>—</td></tr>');
+      }
+      if(type!=='manual'){
+        var combinedLocationMetric=Array.from(compare.querySelectorAll('.metric')).find(function(cell){return cell.textContent==='匹配处理中心 / 仓库'});
+        if(combinedLocationMetric){
+          var centerRow=combinedLocationMetric.parentElement;
+          var warehouseRow=centerRow.cloneNode(true);
+          centerRow.children[0].textContent='匹配处理中心';
+          warehouseRow.children[0].textContent='匹配仓库';
+          for(var locationIndex=1;locationIndex<centerRow.children.length;locationIndex++){
+            var locationText=centerRow.children[locationIndex].textContent;
+            var locationParts=locationText.split(' / ');
+            centerRow.children[locationIndex].textContent=locationParts[0]||'—';
+            warehouseRow.children[locationIndex].textContent=locationParts.length>1?locationParts.slice(1).join(' / '):'—';
+          }
+          centerRow.insertAdjacentElement('afterend',warehouseRow);
+          var warehouseChannel='GCUS-V3US-LTL';
+          var oaChannel='GC-US-UPS-GROUND';
+          if(type==='failed-box'){warehouseChannel='—';oaChannel='GC-CA-UPS-STANDARD';}
+          if(type==='failed'){warehouseChannel='—';oaChannel='WNT-UK-DPD-HOME';}
+          if(type==='fedex'){warehouseChannel='GC-US-FEDEX-GROUND';oaChannel='GC-US-FEDEX-GROUND';}
+          warehouseRow.insertAdjacentHTML('afterend','<tr><td class="metric">匹配渠道</td><td>'+warehouseChannel+'</td><td>'+oaChannel+'</td><td>—</td></tr>');
+        }
       }
       compare.querySelectorAll('.metric').forEach(function(cell){
         if(cell.textContent==='计费重')cell.textContent='实际计费重';
         if(cell.textContent==='体积重')cell.textContent='计费体积重';
+        if(cell.textContent==='基础运费币种 / 汇率')cell.textContent='币种 / 计费汇率';
+        if(cell.textContent==='体积系数'){
+          Array.from(cell.parentElement.children).slice(1).forEach(function(valueCell){
+            valueCell.textContent=valueCell.textContent.replace(/\s*(cm³\/kg|in³\/lb)/g,'');
+          });
+        }
       });
+      if(type==='system-alert'){
+        var currencyMetric=Array.from(compare.querySelectorAll('.metric')).find(function(cell){return cell.textContent==='币种 / 计费汇率'});
+        if(currencyMetric)currencyMetric.parentElement.children[2].textContent='EUR / 7.727900';
+        var baseFeeMetric=Array.from(compare.querySelectorAll('.metric')).find(function(cell){return cell.textContent==='基础运费'});
+        if(baseFeeMetric){
+          baseFeeMetric.parentElement.children[2].innerHTML='EUR 51.5303<span class="sub">CNY 398.2200</span>';
+          baseFeeMetric.parentElement.children[3].innerHTML='<span class="diff-up">+CNY 19.8180</span>';
+        }
+        var surchargeMetric=Array.from(compare.querySelectorAll('.metric')).find(function(cell){return cell.textContent==='附加费'});
+        if(surchargeMetric){
+          surchargeMetric.parentElement.children[2].innerHTML='EUR 7.6040<span class="sub">CNY 58.7630</span>';
+          surchargeMetric.parentElement.children[3].innerHTML='<span class="diff-up">+CNY 10.0582</span>';
+        }
+        var otherFeeMetric=Array.from(compare.querySelectorAll('.metric')).find(function(cell){return cell.textContent==='其他杂费合计'});
+        if(otherFeeMetric){
+          otherFeeMetric.parentElement.children[2].innerHTML='EUR 0.0000<span class="sub">CNY 0.0000</span>';
+          otherFeeMetric.parentElement.children[3].textContent='CNY 0.0000';
+        }
+        var totalMetric=Array.from(compare.querySelectorAll('.metric')).find(function(cell){return cell.textContent==='尾程总费用'});
+        if(totalMetric){
+          totalMetric.parentElement.children[2].innerHTML='<strong>EUR 59.1343</strong><span class="sub">CNY 456.9830</span>';
+          totalMetric.parentElement.children[3].innerHTML='<span class="empty-dash">—</span><span class="sub">币种不一致，无法计算</span>';
+        }
+      }
       if(type==='fedex'){
         var volumeMetric=Array.from(compare.querySelectorAll('.metric')).find(function(cell){return cell.textContent==='计费体积重'});
         if(volumeMetric){
           var volumeCells=volumeMetric.parentElement.children;
           volumeCells[1].textContent='39.942 kg';
           volumeCells[2].textContent='33.638 kg';
-          volumeCells[3].textContent='-6.305 kg';
-          volumeCells[4].textContent='6.305 kg';
+          volumeCells[3].textContent='-6.304 kg';
         }
+      }
+      compare.querySelectorAll('.metric').forEach(function(cell){
+        if(cell.textContent==='产品重量')cell.textContent='计费重量';
+        if(cell.textContent==='尾程总费用')cell.textContent='总费用';
+      });
+      var currencyRateMetric=Array.from(compare.querySelectorAll('.metric')).find(function(cell){return cell.textContent==='币种 / 计费汇率'});
+      if(currencyRateMetric){
+        var currencyRow=currencyRateMetric.parentElement;
+        var rateRow=currencyRow.cloneNode(true);
+        currencyRow.children[0].textContent='币种';
+        rateRow.children[0].textContent='计费汇率';
+        for(var i=1;i<currencyRow.children.length;i++){
+          var parts=currencyRow.children[i].textContent.split(' / ');
+          currencyRow.children[i].textContent=parts[0]||'—';
+          rateRow.children[i].textContent=parts[1]||'—';
+        }
+        currencyRow.insertAdjacentElement('afterend',rateRow);
       }
       normalizeCompareColumns();
       document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('active',x.dataset.tab==='compare')});
@@ -578,13 +710,28 @@
     });
     document.getElementById('queryBtn').addEventListener('click',function(){
       var key=document.getElementById('orderSearch').value.trim().toLowerCase();
+      var productKey=document.getElementById('productSearch').value.trim().toLowerCase();
+      var diffText=document.getElementById('feeDiffValue').value.trim();
+      var diffValue=diffText===''?null:Number(diffText);
+      var operator=document.getElementById('feeDiffOperator').value;
       var rows=document.querySelectorAll('#recordTable tbody tr');
       var count=0;
-      rows.forEach(function(row){var show=!key||row.textContent.toLowerCase().indexOf(key)>-1;row.style.display=show?'':'none';if(show)count++});
+      rows.forEach(function(row){
+        var text=row.textContent.toLowerCase();
+        var show=(!key||text.indexOf(key)>-1)&&(!productKey||text.indexOf(productKey)>-1);
+        if(show&&diffValue!==null){
+          var rowValue=row.dataset.feeDiff===''?null:Number(row.dataset.feeDiff);
+          show=rowValue!==null&&((operator==='gt'&&rowValue>diffValue)||(operator==='gte'&&rowValue>=diffValue)||(operator==='eq'&&rowValue===diffValue)||(operator==='lte'&&rowValue<=diffValue)||(operator==='lt'&&rowValue<diffValue));
+        }
+        row.style.display=show?'':'none';if(show)count++
+      });
       showToast('查询完成，当前示例显示 '+count+' 条记录');
     });
     document.getElementById('resetBtn').addEventListener('click',function(){
       document.getElementById('orderSearch').value='';
+      document.getElementById('productSearch').value='';
+      document.getElementById('feeDiffOperator').value='gt';
+      document.getElementById('feeDiffValue').value='';
       document.querySelectorAll('#recordTable tbody tr').forEach(function(row){row.style.display=''});
       showToast('查询条件已重置');
     });
